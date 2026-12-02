@@ -59,13 +59,24 @@ def chunk_text(
 
 
 def _tail_tokens(text: str, n: int) -> str:
-    """Return the last ~n tokens of `text` as a string."""
+    """Return the last ~n tokens of `text`, capped below the full chunk.
+
+    If the whole chunk is shorter than the requested overlap, returning it
+    verbatim would duplicate content in the next chunk, so cap the tail at
+    roughly half the chunk to guarantee forward progress and no verbatim
+    duplication.
+    """
     words = text.split()
     out = []
     acc = 0
+    cap = n
+    # never return the entire chunk as tail: cap at ~half its token count
+    total = estimate_tokens(text)
+    if total and cap >= total:
+        cap = max(1, total // 2)
     for w in reversed(words):
         acc += estimate_tokens(w)
         out.append(w)
-        if acc >= n:
+        if acc >= cap:
             break
     return " ".join(reversed(out))
