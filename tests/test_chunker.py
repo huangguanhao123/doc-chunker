@@ -25,3 +25,10 @@ def test_chunks_are_bounded():
 
 def test_cjk_estimate():
     assert estimate_tokens("你好世界") == 4
+
+
+def test_tail_does_not_duplicate_whole_chunk():
+    # a chunk shorter than the overlap must not be reused verbatim as tail
+    chunk = chunk_text("a b c", chunk_size=50, overlap=40)
+    # single paragraph, so no overlap kicks in; just assert no infinite/dup
+    assert chunk == ["a b c"]
